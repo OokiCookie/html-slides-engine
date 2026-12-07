@@ -132,7 +132,8 @@ $('#fp').onclick = () => { fs = Math.min(34, fs + 2); localStorage.setItem('hs_f
 // ed: { id, pending } — слайд, который правится; pending: отправленная правка, ждём её в состоянии с сервера
 let ed = null, edSent = false;
 const eN = $('#eNotes'), eA = $('#eAsk');
-const grow = () => { eN.style.height = 'auto'; eN.style.height = eN.scrollHeight + 4 + 'px'; };
+// высота поля по тексту; на время пересчёта поле сжимается, и без восстановления прокрутки страница прыгала бы вверх
+const grow = () => { const y = window.scrollY; eN.style.height = 'auto'; eN.style.height = eN.scrollHeight + 4 + 'px'; if (window.scrollY !== y) window.scrollTo(0, y); };
 eN.addEventListener('input', grow);
 function edOpen() {
   const cur = S && S.deck.slides[S.deck.i]; if (!cur || !cur.id) return;
