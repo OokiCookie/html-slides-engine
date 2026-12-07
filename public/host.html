@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1420">
+<title>Пульт ведущего</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.mir{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#000;border:1px solid var(--line)}
+.mir iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
+.nxt{width:50%}
+.nxt small{color:var(--mut);display:block;margin-bottom:4px}
+.ask{background:#3a2a05;border:1px solid #f5a623;color:#ffd27a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:600;line-height:1.35}
+.ask::before{content:'🙋 Вопрос залу';display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f5a623;margin-bottom:4px}
+.nxt .nask{color:#f5a623}
+#pageBtn{font-size:16px}
+#pageBtn.on,#repBtn.on{background:#f5a623;color:#111}
+#repBtn,#aiBtn{font-size:16px}
+#ed textarea{min-height:240px;line-height:1.5;resize:none;overflow:hidden}
+#eAsk{background:#3a2a05;border-color:#f5a623;color:#ffd27a;font-weight:600;margin-bottom:10px}
+#eAsk::placeholder{color:#a8843f}
+</style></head>
+<body>
+<div><span class="dot" id="dot"></span><small id="live"></small></div>
+
+<div id="app" class="hide">
+  <div class="tabs" id="tabs">
+    <button data-tab="slides" class="on">Слайды</button>
+    <button data-tab="poll">Анкета</button>
+    <button data-tab="fb">Отзывы</button>
+  </div>
+
+  <!-- СЛАЙДЫ -->
+  <section id="tab-slides">
+    <div class="mir" id="mir"><iframe id="fMain" title="слайд"></iframe></div>
+    <div class="nav">
+      <button class="btn sec" id="prev">◀︎</button>
+      <button class="btn sec hide" id="pageBtn">Страница</button>
+      <button class="btn sec hide" id="repBtn">Отчёт</button>
+      <button class="btn sec hide" id="aiBtn">Выводы ИИ</button>
+      <button class="btn" id="next">▶︎</button>
+    </div>
+    <div class="card">
+      <div class="row2" style="margin-bottom:8px;align-items:center;justify-content:flex-end;flex-wrap:nowrap">
+        <button class="btn sec" id="edit" style="flex:0 0 auto;margin-right:auto">Править</button>
+        <button class="btn sec" id="fm" style="flex:0 0 52px;min-width:0">А−</button>
+        <button class="btn sec" id="fp" style="flex:0 0 52px;min-width:0">А+</button>
+      </div>
+      <div class="ask hide" id="ask"></div>
+      <div class="notes" id="notes"></div>
+      <div id="ed" class="hide">
+        <input type="text" id="eAsk" placeholder="Вопрос залу" maxlength="300">
+        <textarea id="eNotes" maxlength="6000"></textarea>
+        <div class="row2" style="margin-top:8px">
+          <button class="btn sec" id="eCancel">Отмена</button>
+          <button class="btn" id="eSave">Сохранить</button>
+        </div>
+      </div>
+    </div>
+    <div class="nxt" id="nxtBox"><small>Следующий<span class="nask" id="nask"></span></small>
+      <div class="mir" id="mirN"><iframe id="fNext" title="следующий"></iframe></div>
+    </div>
+    <button class="btn sec block" id="reload" style="margin-top:20px;font-size:13px;padding:10px">Перезагрузить презентацию</button>
+  </section>
+
+  <!-- АНКЕТА -->
+  <section id="tab-poll" class="hide">
+    <div class="card"><b id="total">0</b> ответов
+      <span id="sopen" style="float:right"></span></div>
+    <h2>Что показать</h2>
+    <div class="row2" id="charts"></div>
+    <button class="btn block" id="toggleRes">Показать на экране</button>
+    <div id="bars" class="card"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn sec" id="openclose">Закрыть приём</button>
+      <button class="btn sec" id="csv">Скачать CSV</button>
+    </div>
+    <h2>Участники</h2>
+    <div id="resp"></div>
+    <button class="btn danger block" id="wipe">Стереть все данные</button>
+  </section>
+
+  <!-- ОТЗЫВЫ -->
+  <section id="tab-fb" class="hide">
+    <div class="card">Отзывов: <b id="fbTotal">0</b> · средняя оценка <b id="fbAvg">–</b></div>
+    <div id="fbBars" class="card"></div>
+    <div class="row2" style="margin-top:12px">
+      <a class="btn sec" href="/report" target="_blank" style="text-align:center;text-decoration:none">Отчёт в PDF</a>
+      <button class="btn sec" id="fbcsv">Скачать CSV</button>
+    </div>
+    <h2>Ответы</h2>
+    <div id="fbList"></div>
+  </section>
+</div>
+
+<script src="/common.js"></script>
+<script>
+let S = null, tab = 'slides', fs = Number(localStorage.getItem('hs_fs')) || 17;
+const qs = () => S.cfg.survey.questions;
+const choice = (list) => list.filter((q) => q.type === 'single' || q.type === 'multi');
+const lab = (q, v) => [].concat(v == null ? [] : v).map((x) => ((q.options || []).find((o) => String(o.id) === String(x)) || {}).label || '').join(', ');
+
+const c = connect({
+  role: 'host', tokenKey: 'hs_host',
+  onStatus(ok) { $('#dot').classList.toggle('ok', ok); if (!ok) edSent = false; },
+  onState(s) { S = s; draw(); },
+  onMsg(m) {
+    if (m.t === 'csv') download(m.text, m.name);
+    if (m.t === 'err' && aiWait) { aiWait = false; alert(m.msg); return; }
+    if (m.t === 'err' && ed && ed.pending) { ed.pending = null; edSent = false; draw(); alert(m.msg); }
+  },
+});
+
+function download(text, name) {
+  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (name || 'anketa') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+$$('#tabs button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; draw(); fit(); });
+
+const cmd = (cmd, extra) => c.send({ t: 'cmd', cmd, ...extra });
+const buzz = () => { if (navigator.vibrate) navigator.vibrate(15); };
+$('#prev').onclick = () => { cmd('prev'); buzz(); };
+$('#next').onclick = () => { cmd('next'); buzz(); };
+$('#reload').onclick = () => { if (confirm('Перезагрузить презентацию на экране?')) cmd('reload'); };
+$('#fm').onclick = () => { fs = Math.max(12, fs - 2); localStorage.setItem('hs_fs', fs); draw(); grow(); };
+$('#fp').onclick = () => { fs = Math.min(34, fs + 2); localStorage.setItem('hs_fs', fs); draw(); grow(); };
+
+/* ---- правка заметок ---- */
+// ed: { id, pending } — слайд, который правится; pending: отправленная правка, ждём её в состоянии с сервера
+let ed = null, edSent = false;
+const eN = $('#eNotes'), eA = $('#eAsk');
+const grow = () => { eN.style.height = 'auto'; eN.style.height = eN.scrollHeight + 4 + 'px'; };
+eN.addEventListener('input', grow);
+function edOpen() {
+  const cur = S && S.deck.slides[S.deck.i]; if (!cur || !cur.id) return;
+  ed = { id: cur.id, pending: null };
+  eA.value = cur.ask || ''; eN.value = cur.notes || '';
+  draw(); grow(); eN.focus();
+}
+function edClose() { ed = null; draw(); }
+function edSend() {
+  if (!ed || !ed.pending || !c.ready) return;
+  c.send({ t: 'edit', id: ed.id, ...ed.pending }); edSent = true;
+}
+$('#edit').onclick = edOpen;
+$('#eCancel').onclick = edClose;
+$('#eSave').onclick = () => {
+  if (!ed) return;
+  ed.pending = { notes: eN.value.replace(/\r\n?/g, '\n'), ask: eA.value.replace(/\s+/g, ' ').trim() };
+  edSend(); draw();
+};
+$('#ed').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') edClose();
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#eSave').click();
+});
+
+/* ---- копия слайда ---- */
+const fMain = $('#fMain'), fNext = $('#fNext');
+let loaded = '', lastSnap = '', lastNext = -1, mainReady = false, nextReady = false;
+function fit() {
+  for (const [wrap, f] of [[$('#mir'), fMain], [$('#mirN'), fNext]]) {
+    const k = wrap.clientWidth / 1280;
+    f.style.transform = 'scale(' + k + ')';
+    wrap.style.height = 720 * k + 'px';
+  }
+}
+addEventListener('resize', fit);
+window.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (e.source === fMain.contentWindow) {
+    if (m.type === 'tap') { cmd('tap', { path: m.path }); buzz(); }
+    if (m.type === 'goto' && Number.isInteger(m.i)) { cmd('goto', { i: m.i }); buzz(); }
+    if (m.type === 'ready') { mainReady = true; lastSnap = ''; lastAgg = ''; pushMain(); pushAgg(); }
+  } else if (e.source === fNext.contentWindow && m.type === 'ready') { nextReady = true; lastNext = -1; lastAgg = ''; pushNext(); pushAgg(); }
+});
+function pushMain() {
+  const sn = S && S.deck.snap; if (!sn || !mainReady) return;
+  const sig = JSON.stringify(sn); if (sig === lastSnap) return; lastSnap = sig;
+  fMain.contentWindow.postMessage({ type: 'snap', i: sn.i, cls: sn.cls }, '*');
+}
+// живые графики анкеты (data-poll) в копиях слайдов: те же числа, что на экране
+let lastAgg = '';
+function pushAgg() {
+  if (!S || !S.agg || !S.cfg) return;
+  const sig = JSON.stringify(S.agg.q) + S.agg.total; if (sig === lastAgg) return; lastAgg = sig;
+  const msg = { type: 'agg', agg: { total: S.agg.total, q: S.agg.q }, cfg: S.cfg };
+  if (mainReady) fMain.contentWindow.postMessage(msg, '*');
+  if (nextReady) fNext.contentWindow.postMessage(msg, '*');
+}
+function pushNext() {
+  if (!S || !nextReady) return;
+  const n = S.deck.i + 1; if (n === lastNext) return; lastNext = n;
+  fNext.contentWindow.postMessage({ type: 'goto', i: Math.min(n, S.deck.slides.length - 1) }, '*');
+}
+
+$('#pageBtn').onclick = () => {
+  const cur = S.deck.slides[S.deck.i];
+  if (S.view.mode === 'page') c.send({ t: 'view', mode: 'deck', chart: S.view.chart });
+  else if (cur && cur.overlay) c.send({ t: 'view', mode: 'page', url: cur.overlay, chart: S.view.chart });
+  buzz();
+};
+$('#repBtn').onclick = () => { c.send({ t: 'view', mode: S.view.mode === 'report' ? 'deck' : 'report', chart: S.view.chart }); buzz(); };
+let aiWait = false;
+$('#aiBtn').onclick = () => { if (S.agg.ai && S.agg.ai.busy) return; aiWait = 1; c.send({ t: 'insights' }); buzz(); };
+$('#toggleRes').onclick = () => c.send({ t: 'view', mode: S.view.mode === 'results' ? 'deck' : 'results', chart: S.view.chart });
+let chartsDrawn = false;
+$('#charts').onclick = (e) => {
+  const b = e.target.closest('[data-ch]'); if (!b) return;
+  c.send({ t: 'view', mode: S.view.mode, chart: b.dataset.ch });
+};
+$('#openclose').onclick = () => c.send({ t: 'surveyOpen', open: !S.survey.open });
+$('#csv').onclick = () => c.send({ t: 'csv' });
+$('#fbcsv').onclick = () => c.send({ t: 'fbcsv' });
+$('#fbList').onclick = (e) => {
+  const b = e.target.closest('[data-rmf]'); if (!b) return;
+  if (confirm('Удалить этот отзыв?')) c.send({ t: 'removeFb', fid: b.dataset.rmf });
+};
+function barList(title, items) {
+  const max = Math.max(1, ...items.map((x) => x[1]));
+  return `<b>${title}</b>` + items.map(([l, n]) =>
+    `<div class="bar"><span class="l">${esc(l)}</span><span class="t"><i style="width:${n / max * 100}%"></i></span><span class="n">${n}</span></div>`).join('');
+}
+function drawFb() {
+  const F = S.survey.fb || [], C = S.cfg.feedback, max = C.rating.max || 5, M = C.met;
+  $('#fbTotal').textContent = F.length;
+  $('#fbAvg').textContent = F.length ? (F.reduce((a, r) => a + r.rating, 0) / F.length).toFixed(1).replace('.', ',') : '–';
+  let met = '';
+  if (M) {
+    const mq = qs().find((q) => q.id === M.from);
+    met = (mq ? mq.options : []).map((o) => {
+      const v = F.map((r) => r.met[o.id]).filter(Boolean); if (!v.length) return '';
+      return `<div class="bar"><span class="l">${esc(o.label)}</span><span class="n" style="width:auto">${M.options.map((m) => `${esc(m.label)} ${v.filter((x) => x === m.id).length}`).join(' · ')}</span></div>`;
+    }).join('');
+  }
+  const has = (r, q, o) => [].concat(r.ans[q.id] == null ? [] : r.ans[q.id]).some((x) => String(x) === String(o.id));
+  $('#fbBars').innerHTML =
+    barList(esc(C.rating.short || 'Оценка'), Array.from({ length: max }, (_, k) => max - k).map((k) => [String(k), F.filter((r) => r.rating === k).length])) +
+    (met ? `<br><b>${esc(M.label)}</b>` + met : '') +
+    choice(C.questions || []).map((q) => '<br>' + barList(esc(q.short || q.label), q.options.map((o) => [o.label, F.filter((r) => has(r, q, o)).length]))).join('');
+  const texts = (C.questions || []).filter((q) => q.type === 'text');
+  $('#fbList').innerHTML = F.slice().reverse().map((r) => `<div class="resp"><button data-rmf="${esc(r.fid)}">×</button><b>${r.rating} из ${max}</b>
+      ${texts.map((q) => r.ans[q.id] ? `<small>${esc(q.short || q.label)}: ${esc(r.ans[q.id])}</small>` : '').join('')}</div>`).join('') || '<small style="color:var(--mut)">пока нет</small>';
+}
+$('#wipe').onclick = () => { if (confirm('Стереть ВСЕ ответы без возможности восстановления?')) c.send({ t: 'wipe' }); };
+$('#resp').onclick = (e) => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  if (confirm('Удалить этот ответ?')) c.send({ t: 'removeRow', pid: b.dataset.rm });
+};
+
+function bars(S) {
+  const q = qs().find((x) => x.id === S.view.chart); if (!q) return '';
+  const opts = q.options, arr = S.agg.q[q.id] || [];
+  const max = Math.max(1, ...arr);
+  return `<b>${esc(q.short || q.label)}</b>` + opts.map((o, i) =>
+    `<div class="bar"><span class="l">${esc(o.label)}</span><span class="t"><i style="width:${arr[i] / max * 100}%"></i></span><span class="n">${arr[i]}</span></div>`).join('');
+}
+
+function draw() {
+  if (!S) return;
+  if (S.role !== 'host') { location.replace('/'); return; } // без токена вход только через главную
+  $('#app').classList.remove('hide');
+  if (!chartsDrawn) { chartsDrawn = true; $('#charts').innerHTML = choice(qs()).map((q) => `<button class="btn sec" data-ch="${esc(q.id)}">${esc(q.short || q.label)}</button>`).join(''); }
+
+  for (const t of ['slides', 'poll', 'fb']) $('#tab-' + t).classList.toggle('hide', tab !== t);
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+
+  const d = S.deck, cur = d.slides[d.i];
+  $('#live').textContent = d.live ? 'экран подключён' : 'экран не подключён';
+  if (ed && ed.pending) {
+    const s = d.slides.find((x) => x.id === ed.id);
+    if (s && s.notes === ed.pending.notes && s.ask === ed.pending.ask) ed = null;
+    else if (!edSent) edSend();
+  }
+  $('#ed').classList.toggle('hide', !ed);
+  $('#edit').classList.toggle('hide', !!ed || !(cur && cur.id));
+  $('#notes').classList.toggle('hide', !!ed);
+  $('#eSave').disabled = !!(ed && ed.pending);
+  eN.style.fontSize = fs + 'px';
+  $('#notes').style.fontSize = fs + 'px';
+  $('#notes').textContent = (cur && cur.notes) || '';
+  $('#ask').textContent = (cur && cur.ask) || '';
+  $('#ask').classList.toggle('hide', !!ed || !(cur && cur.ask));
+  const nx = d.slides[d.i + 1];
+  $('#nask').textContent = nx && nx.ask ? ' · 🙋 вопрос залу' : '';
+  // кнопки по атрибутам слайда: data-overlay="/страница.html" и data-remote="report"
+  $('#pageBtn').textContent = S.view.mode === 'page' ? 'Закрыть страницу' : 'Страница';
+  $('#pageBtn').classList.toggle('hide', !((cur && cur.overlay) || S.view.mode === 'page'));
+  $('#pageBtn').classList.toggle('on', S.view.mode === 'page');
+  $('#repBtn').textContent = S.view.mode === 'report' ? 'Закрыть отчёт' : 'Отчёт';
+  $('#repBtn').classList.toggle('hide', !((cur && /\breport\b/.test(cur.remote || '')) || S.view.mode === 'report'));
+  $('#repBtn').classList.toggle('on', S.view.mode === 'report');
+  const ai = S.agg.ai || {};
+  if (ai.busy && aiWait) aiWait = 2; else if (aiWait === 2) aiWait = false;
+  $('#aiBtn').classList.toggle('hide', S.view.mode !== 'report' || !S.aiReady);
+  $('#aiBtn').disabled = !!ai.busy;
+  $('#aiBtn').textContent = ai.busy ? 'Думает…' : 'Выводы ИИ';
+
+  // копии слайда: адрес презентации приходит с экрана
+  if (d.url) {
+    const src = d.url + '?mirror=1';
+    if (loaded !== src) { loaded = src; mainReady = nextReady = false; fMain.src = src; fNext.src = src + '&preview=1'; setTimeout(fit, 0); }
+  }
+  $('#mir').classList.toggle('hide', !d.url); $('#nxtBox').classList.toggle('hide', !d.url || d.i >= d.slides.length - 1);
+  fit(); pushMain(); pushNext(); pushAgg();
+
+  drawFb();
+  $('#total').textContent = S.agg.total;
+  $('#sopen').innerHTML = `<span class="dot ${S.survey.open ? 'ok' : ''}"></span>${S.survey.open ? 'приём открыт' : 'приём закрыт'}`;
+  $('#openclose').textContent = S.survey.open ? 'Закрыть приём' : 'Открыть приём';
+  $('#toggleRes').textContent = S.view.mode === 'results' ? 'Вернуть слайды на экран' : 'Показать на экране';
+  $$('#charts button').forEach((b) => b.classList.toggle('sec', b.dataset.ch !== S.view.chart));
+  $('#bars').innerHTML = bars(S);
+  $('#resp').innerHTML = S.survey.rows.map((r, k) => {
+    const sum = qs().filter((q) => q.type !== 'multi').map((q) => esc(q.type === 'text' ? r.ans[q.id] || '' : lab(q, r.ans[q.id]))).filter(Boolean).join(' · ');
+    return `<div class="resp"><button data-rm="${esc(r.pid)}">×</button><b>${esc(r.name || 'Участник ' + (k + 1))}</b>
+      <small>${sum}</small></div>`;
+  }).join('') || '<small style="color:var(--mut)">пока никого</small>';
+}
+
+// экран телефона не гаснет
+let wl; async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+lock(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lock(); });
+</script>
+</body></html>

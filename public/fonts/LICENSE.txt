@@ -1,0 +1,9 @@
+Inter (https://github.com/rsms/inter)
+Copyright (c) 2016 The Inter Project Authors.
+
+Шрифт распространяется по лицензии SIL Open Font License, Version 1.1.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Full text: https://openfontlicense.org/open-font-license-official-text/
+
+Файлы inter-latin.woff2 и inter-cyrillic.woff2 — подмножества Inter (variable, 100–900)
+для латиницы и кириллицы. Их можно заменить любым другим шрифтом: см. docs/design.md.

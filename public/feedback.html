@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обратная связь</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/forms.css">
+<meta name="theme-color" content="#F5F5F7">
+</head>
+<body>
+<span class="dot" id="dot"></span>
+<div class="brand" id="brand"></div>
+
+<form id="fb" class="hide" autocomplete="off">
+  <h1 id="title"></h1>
+  <label class="f" id="ratingLabel"></label>
+  <div class="scale" id="rating"></div>
+  <div id="metBox" class="hide">
+    <label class="f" id="metLabel"></label>
+    <div id="met"></div>
+  </div>
+  <div id="qs"></div>
+  <div class="err" id="err"></div>
+  <button type="submit" class="btn block">Отправить</button>
+</form>
+
+<div id="done" class="done hide">
+  <h1>Спасибо!</h1>
+  <button class="btn sec" id="edit">Изменить ответ</button>
+</div>
+
+<div class="contact hide" id="contact"></div>
+
+<script src="/common.js"></script>
+<script>
+let cfg = null, F = null, Q = [], goals = [], me = null, editing = false, ready = false;
+let sel = {}, rating = null, met = {};
+
+function render() {
+  F = cfg.feedback; Q = F.questions || [];
+  $('#brand').innerHTML = `<b>${esc(cfg.brand[0] || '')}<br><span>${esc(cfg.brand[1] || '')}</span></b>`;
+  $('#title').textContent = F.title || '';
+  const max = F.rating.max || 5;
+  $('#ratingLabel').textContent = F.rating.label;
+  $('#rating').style.gridTemplateColumns = `repeat(${max},1fr)`;
+  $('#rating').innerHTML = Array.from({ length: max }, (_, k) => `<div class="opt" data-r="${k + 1}">${k + 1}</div>`).join('');
+  const M = F.met, mq = M && cfg.survey.questions.find((q) => q.id === M.from);
+  const lab = (id) => ((mq && mq.options.find((o) => String(o.id) === String(id))) || {}).label || id;
+  $('#metBox').classList.toggle('hide', !(M && goals.length));
+  if (M) {
+    $('#metLabel').textContent = M.label;
+    $('#met').innerHTML = goals.map((x) => `<div class="met"><p>${esc(lab(x))}</p><div class="seg">` +
+      M.options.map((o) => `<div class="opt" data-x="${esc(x)}" data-m="${esc(o.id)}">${esc(o.label)}</div>`).join('') + '</div></div>').join('');
+  }
+  $('#qs').innerHTML = Q.map((q) => renderQuestion(q, 'q-')).join('');
+  const ct = F.contact || {}, links = ct.links || [];
+  $('#contact').classList.toggle('hide', !links.length);
+  $('#contact').innerHTML = links.length ? `<h2>${esc(ct.title || '')}</h2>` + links.map((l) => `<a href="${esc(l.href)}"><small>${esc(l.label || '')}</small>${esc(l.text || l.href)}</a>`).join('') : '';
+  paint();
+}
+function paint() {
+  $$('[data-r]').forEach((e) => e.classList.toggle('on', String(rating) === e.dataset.r));
+  $$('[data-m]').forEach((e) => e.classList.toggle('on', met[e.dataset.x] === e.dataset.m));
+  $$('#qs .opt').forEach((e) => {
+    const q = Q.find((x) => x.id === e.dataset.q);
+    e.classList.toggle('on', !!q && isPicked(q, sel, e.dataset.id));
+  });
+}
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('.opt'); if (!o) return;
+  if (o.dataset.r) rating = Number(o.dataset.r);
+  else if (o.dataset.m) met[o.dataset.x] = o.dataset.m;
+  else { const q = Q.find((x) => x.id === o.dataset.q); if (q) pickOption(q, sel, o.dataset.id); }
+  paint();
+});
+
+function view() {
+  if (!ready) return;
+  $('#fb').classList.toggle('hide', !(!me || editing));
+  $('#done').classList.toggle('hide', !(me && !editing));
+}
+
+$('#fb').onsubmit = (e) => {
+  e.preventDefault();
+  $('#err').textContent = '';
+  const ans = { ...sel };
+  for (const q of Q) if (q.type === 'text') ans[q.id] = $('#q-' + q.id).value;
+  c.send({ t: 'feedback', rating, met, ans });
+  editing = false;
+};
+$('#edit').onclick = () => {
+  editing = true;
+  rating = me.rating; met = { ...me.met }; sel = JSON.parse(JSON.stringify(me.ans || {}));
+  for (const q of Q) if (q.type === 'text') $('#q-' + q.id).value = sel[q.id] || '';
+  paint(); view(); scrollTo(0, 0);
+};
+
+const c = connect({
+  role: 'fb', tokenKey: 'hs_fid',
+  hello: () => ({ pid: localStorage.getItem('hs_pid') || undefined }),
+  onStatus(ok) { $('#dot').classList.toggle('ok', ok); },
+  onState(s) {
+    if (s.role !== 'fb') return;
+    const fresh = !cfg || JSON.stringify(goals) !== JSON.stringify(s.goals);
+    cfg = s.cfg; goals = (s.goals || []).map(String); me = s.me; ready = true;
+    if (fresh) render();
+    view();
+  },
+  onMsg(m) { if (m.t === 'err') { $('#err').textContent = m.msg; editing = !!me; view(); } },
+});
+</script>
+</body></html>

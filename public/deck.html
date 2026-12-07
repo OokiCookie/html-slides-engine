@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Презентация</title>
+<link rel="stylesheet" href="engine/deck.css">
+<style>
+/* Стили конкретных слайдов. Префикс .f-<id>, чтобы не задевать другие слайды. */
+
+/* обложка */
+.f-cover h2 { top: 150px; font-size: 128px; letter-spacing: -0.05em; line-height: .96; }
+.f-cover .bento { grid-template-columns: 1fr 1fr 420px; }
+.f-cover .bento { top: 470px; bottom: 60px; }
+.f-cover .qr-card [data-qr] { width: 260px; height: 260px; }
+
+/* программа */
+.f-program .bento { grid-template-columns: repeat(3, 1fr); }
+.f-program .num { font-size: 96px; }
+
+/* опрос зала */
+.f-poll .panel { top: 300px; bottom: 70px; }
+.f-poll .p-role { left: 96px; width: 520px; }
+.f-poll .p-goals { left: 660px; right: 96px; }
+.f-poll .poll { padding: 30px 32px; }
+.f-poll .total { position: absolute; left: 96px; top: 226px; font-size: 24px; color: var(--muted); }
+.f-poll .total b { color: var(--ink); }
+
+/* разделитель */
+.f-div .glow { width: 900px; height: 900px; left: -200px; top: 0; }
+
+/* палитра */
+.f-tools .ico.c2 { background: #10B981; }
+.f-tools .ico.c3 { background: #FF5C39; }
+
+/* слои */
+.f-layers .panel { left: 96px; right: 96px; top: 300px; bottom: 70px; display: grid; grid-template-columns: 560px 1fr; }
+.f-layers .layers { padding: 18px 22px; border-right: 1px solid #EEEFF3; display: flex; flex-direction: column; gap: 12px; }
+.f-layers .result { padding: 40px 48px; font-size: 28px; line-height: 1.5; }
+.f-layers .result span { display: none; }
+.f-layers .result .base { display: inline; }
+.f-layers.l-role .result .role, .f-layers.l-ctx .result .ctx, .f-layers.l-fmt .result .fmt { display: inline; }
+
+/* карточки и чек-лист */
+.f-cards .bento { grid-template-columns: repeat(3, 1fr) 1.1fr; }
+.f-cards .flip .num { font-size: 64px; }
+.f-cards .checks { display: flex; flex-direction: column; gap: 6px; }
+
+/* диалог */
+.f-chat .panel { left: 96px; width: 900px; top: 300px; bottom: 70px; }
+.f-chat .chat { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.f-chat .side { position: absolute; left: 1036px; right: 96px; top: 330px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+
+/* финал */
+.f-final h2 { top: 150px; font-size: 112px; letter-spacing: -0.05em; line-height: .96; }
+.f-final .bento { top: 470px; bottom: 60px; grid-template-columns: 1fr 420px; }
+.f-final .qr-card [data-qr] { width: 260px; height: 260px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- 1. Обложка: название и QR анкеты. data-block="0" — без строки блоков. -->
+  <section class="frame s3 f-cover" data-id="cover" data-block="0" data-title="Обложка и QR анкеты"
+    data-notes="Время: 2 мин. Зал заходит и садится.&#10;&#10;Что сказать:&#10;Добрый день. Пока все садятся, отсканируйте QR: две минуты, пара вопросов о вас. Ответы увидим вместе через пару слайдов.&#10;&#10;Резерв:&#10;• Анкета анонимная для зала: на экране только общие числа."
+    data-ask="Отсканируйте QR и ответьте на пару вопросов">
+    <div class="glow" style="width:900px;height:900px;right:-250px;top:-300px"></div>
+    <h2>Название<br><span>мероприятия</span></h2>
+    <div class="bento">
+      <div class="tile"><span class="lbl">Дата</span><span class="txt">День, время, место</span></div>
+      <div class="tile"><span class="lbl">Ведущий</span><span class="txt">Имя ведущего</span></div>
+      <div class="qr-card"><div data-qr=""></div><span data-qr-url></span></div>
+    </div>
+  </section>
+
+  <!-- 2. Программа: плитки ведут на разделители блоков (data-jump). -->
+  <section class="frame s3 f-program" data-id="program" data-block="1" data-title="Программа"
+    data-notes="Время: 3 мин.&#10;&#10;Что сказать:&#10;Сегодня три части. Нажмите на любую плитку, чтобы перейти к ней.">
+    <h2>Программа <span>на сегодня</span></h2>
+    <div class="bento">
+      <button class="tile" type="button" data-jump="part1" style="--g:var(--g-indigo)"><span class="num grad">01</span><span class="txt">Основы</span></button>
+      <button class="tile" type="button" data-jump="tools" style="--g:var(--g-fresh)"><span class="num grad">02</span><span class="txt">Инструменты</span></button>
+      <button class="tile" type="button" data-jump="chat" style="--g:var(--g-warm)"><span class="num grad">03</span><span class="txt">Практика</span></button>
+    </div>
+  </section>
+
+  <!-- 3. Живые результаты анкеты: строк .pb столько же, сколько вариантов в вопросе (src/config.js). -->
+  <section class="frame s2 f-poll" data-id="poll" data-block="1" data-title="Кто в зале"
+    data-notes="Время: 3 мин. Графики обновляются сами, пока люди отвечают.&#10;&#10;Что сказать:&#10;Посмотрим, кто сегодня в зале и чего вы ждёте.">
+    <h2>Кто сегодня в зале</h2>
+    <div class="total">Ответили: <b data-poll-total>0</b></div>
+    <div class="panel p-role">
+      <div class="panel-head"><b>Опыт</b></div>
+      <div class="poll" data-poll="role">
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+      </div>
+    </div>
+    <div class="panel p-goals">
+      <div class="panel-head"><b>Ожидания</b></div>
+      <div class="poll" data-poll="goals">
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+        <div class="pb"><span class="pl">—</span><span class="pt"><i></i></span><span class="pn">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Разделитель блока. -->
+  <section class="frame s2 f-div" data-id="part1" data-block="0" data-title="Разделитель: Основы"
+    data-notes="Время: 1 мин.&#10;&#10;Что сказать:&#10;Первая часть — основы.">
+    <div class="glow"></div>
+    <div class="dv-num grad" style="--g:var(--g-indigo)">01</div>
+    <h2 class="dv-h">Основы</h2>
+    <p class="dv-sub">Подзаголовок блока</p>
+  </section>
+
+  <!-- 5. Палитра: список слева (data-pick), подробности справа (data-show). Сама перебирает варианты, пока не нажмут. -->
+  <section class="frame s2 f-tools" data-id="tools" data-block="2" data-title="Три инструмента" data-auto="pick:t:4000"
+    data-notes="Время: 5 мин. Варианты меняются сами; нажатие на любой останавливает смену.&#10;&#10;Что сказать:&#10;Три инструмента, у каждого своя задача.">
+    <h2>Три инструмента</h2>
+    <div class="panel palette">
+      <div class="search">Поиск по инструментам</div>
+      <div class="pbody">
+        <ul class="mlist">
+          <li><button class="item on" type="button" data-pick="t:a"><span class="ico">A</span><span><b>Первый</b><small>Короткое описание</small></span></button></li>
+          <li><button class="item" type="button" data-pick="t:b"><span class="ico c2">B</span><span><b>Второй</b><small>Короткое описание</small></span></button></li>
+          <li><button class="item" type="button" data-pick="t:c"><span class="ico c3">C</span><span><b>Третий</b><small>Короткое описание</small></span></button></li>
+        </ul>
+        <div class="mdetail">
+          <div class="pane on" data-show="t:a"><h3>Первый</h3><p class="for">Для чего</p><dl><dt>Сильная сторона</dt><dd>Текст</dd><dt>Ограничение</dt><dd>Текст</dd></dl></div>
+          <div class="pane" data-show="t:b"><h3>Второй</h3><p class="for">Для чего</p><dl><dt>Сильная сторона</dt><dd>Текст</dd><dt>Ограничение</dt><dd>Текст</dd></dl></div>
+          <div class="pane" data-show="t:c"><h3>Третий</h3><p class="for">Для чего</p><dl><dt>Сильная сторона</dt><dd>Текст</dd><dt>Ограничение</dt><dd>Текст</dd></dl></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Слои: каждый переключатель добавляет класс слайду (data-tog), CSS показывает нужные части. -->
+  <section class="frame s2 f-layers" data-id="layers" data-block="2" data-title="Слои запроса"
+    data-notes="Время: 4 мин. Включайте слои по одному.&#10;&#10;Что сказать:&#10;Каждый слой делает результат точнее.">
+    <h2>Из чего собирается запрос</h2>
+    <div class="panel">
+      <div class="layers">
+        <button class="layer off" type="button" data-tog="l-role"><span><b>Роль</b><small>Кто отвечает</small></span><span class="sw"></span></button>
+        <button class="layer off" type="button" data-tog="l-ctx"><span><b>Контекст</b><small>Что известно о задаче</small></span><span class="sw"></span></button>
+        <button class="layer off" type="button" data-tog="l-fmt"><span><b>Формат</b><small>Каким должен быть ответ</small></span><span class="sw"></span></button>
+      </div>
+      <div class="result"><span class="base">Напиши письмо клиенту. </span><span class="role">Ты — менеджер по работе с клиентами. </span><span class="ctx">Клиент ждёт ответа три дня, заказ задержан. </span><span class="fmt">Пять предложений, без канцелярита.</span></div>
+    </div>
+  </section>
+
+  <!-- 7. Карточки-перевёртыши (data-flip) и отметки (data-check). -->
+  <section class="frame s3 f-cards" data-id="cards" data-block="2" data-title="Три правила"
+    data-notes="Время: 4 мин. Нажимайте карточки по одной.&#10;&#10;Что сказать:&#10;Три правила. Сначала вопрос, потом ответ на обороте.">
+    <h2>Три правила <span>на каждый день</span></h2>
+    <div class="bento">
+      <button class="tile flip" type="button" data-flip><span class="face front"><span class="num grad">1</span><span class="txt">Вопрос на лицевой стороне</span></span><span class="face back"><span class="lbl">Ответ</span><span class="txt">Ответ на обороте</span></span></button>
+      <button class="tile flip" type="button" data-flip><span class="face front"><span class="num grad" style="--g:var(--g-fresh)">2</span><span class="txt">Вопрос на лицевой стороне</span></span><span class="face back"><span class="lbl">Ответ</span><span class="txt">Ответ на обороте</span></span></button>
+      <button class="tile flip" type="button" data-flip><span class="face front"><span class="num grad" style="--g:var(--g-warm)">3</span><span class="txt">Вопрос на лицевой стороне</span></span><span class="face back"><span class="lbl">Ответ</span><span class="txt">Ответ на обороте</span></span></button>
+      <div class="tile"><span class="lbl">Чек-лист</span><span class="checks">
+        <button class="tick" type="button" data-check><span class="box">✓</span>Первый пункт</button>
+        <button class="tick" type="button" data-check><span class="box">✓</span>Второй пункт</button>
+        <button class="tick" type="button" data-check><span class="box">✓</span>Третий пункт</button>
+      </span></div>
+    </div>
+  </section>
+
+  <!-- 8. Диалог: реплики появляются по одной сами (data-auto="reveal"), нажатие на панель — по одной вручную (data-step). -->
+  <section class="frame s2 f-chat" data-id="chat" data-block="3" data-title="Пример диалога" data-auto="reveal:.chat .rv:2200"
+    data-notes="Время: 3 мин.&#10;&#10;Что сказать:&#10;Посмотрим, как выглядит хороший диалог.">
+    <h2>Как выглядит хороший диалог</h2>
+    <div class="panel" data-step>
+      <div class="panel-head"><b>Чат</b><span class="pill">пример</span></div>
+      <div class="chat">
+        <div class="msg user rv on">Первое сообщение пользователя</div>
+        <div class="msg ai rv">Ответ ассистента</div>
+        <div class="msg user rv">Уточнение</div>
+        <div class="msg ai rv">Уточнённый ответ</div>
+      </div>
+    </div>
+    <div class="side">Короткий вывод справа от диалога.</div>
+  </section>
+
+  <!-- 9. Финал: QR обратной связи. data-remote="report" — на пульте появится кнопка «Отчёт». -->
+  <section class="frame s3 f-final" data-id="final" data-block="0" data-title="Спасибо и обратная связь" data-remote="report"
+    data-notes="Время: 5 мин.&#10;&#10;Что сказать:&#10;Спасибо. Отсканируйте QR и оставьте обратную связь: это две минуты. Пока заполняете — отвечу на вопросы."
+    data-ask="Оставьте обратную связь по QR">
+    <h2>Спасибо.<br><span>Ваши вопросы.</span></h2>
+    <div class="bento">
+      <div class="tile"><span class="lbl">Что дальше</span><span class="txt">Пара слов о следующих шагах</span></div>
+      <div class="qr-card"><div data-qr="feedback"></div><span data-qr-url></span></div>
+    </div>
+  </section>
+
+  <nav class="route" aria-label="Блоки" data-route="Знакомство|Основы|Практика"></nav>
+</div>
+<script src="engine/deck.js"></script>
+<script src="deck-client.js"></script>
+</body>
+</html>

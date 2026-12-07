@@ -1,0 +1,37 @@
+/* Анкеты участника (/ и /feedback) в стиле презентации: светлый фон, белые карточки, индиго. */
+:root{--bg:#F5F5F7;--card:#fff;--line:#E4E5EB;--tx:#16171D;--mut:#6E717C;--ac:#5B4DFF;--ok:#16A34A;--bad:#E5484D;--g:linear-gradient(90deg,#5B4DFF,#38BDF8)}
+html,body{background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:20px 18px 40px;background:radial-gradient(600px 400px at 100% 0,rgba(91,77,255,.14),transparent 70%),radial-gradient(500px 360px at 0 100%,rgba(56,189,248,.12),transparent 70%),var(--bg);background-attachment:fixed}
+.brand{margin:8px 0 22px}
+.brand b{display:block;font-size:30px;line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.brand b span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:24px;letter-spacing:-.02em;font-weight:750;margin:0 0 6px}
+form,.done,.closed,.contact{background:var(--card);border:0;border-radius:24px;padding:22px 18px;box-shadow:0 1px 2px rgba(16,17,26,.04),0 12px 40px rgba(60,50,160,.08)}
+label.f{margin:22px 0 10px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+input[type=text],input[type=password],textarea{background:#FBFBFD;border:1.5px solid var(--line);border-radius:14px;padding:14px;color:var(--tx);font-size:16px;font-family:inherit;transition:border-color .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--ac);background:#fff}
+.opt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;font-weight:550;transition:border-color .2s,background .2s,color .2s;position:relative}
+.opt.on{border-color:var(--ac);background:#EEEDFF;color:#3A2FD0}
+.opts:not(.row) .opt.on::after{content:"✓";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--ac)}
+.scale{display:grid;gap:8px}
+.scale .opt{text-align:center;font-size:20px;font-weight:750;padding:14px 0}
+.scale .opt.on::after{content:none}
+.met{margin-bottom:14px}
+.met p{margin:0 0 8px;font-weight:600}
+.seg{display:flex;gap:6px;padding:5px;border-radius:14px;background:#EDEDF3}
+.seg .opt{flex:1;text-align:center;border:0;background:transparent;color:var(--mut);padding:10px 4px;font-weight:650}
+.seg .opt.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(16,17,26,.12)}
+.seg .opt.on::after{content:none}
+.btn{background:var(--g);color:#fff;border-radius:16px;padding:16px 18px;font:700 17px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(91,77,255,.28)}
+.btn.sec{background:#fff;color:var(--tx);border:1.5px solid var(--line);box-shadow:none}
+.btn.block{margin-top:24px}
+.err{color:var(--bad);font-weight:600}
+.card{background:#fff;border-color:var(--line)}
+.done{text-align:center;padding:36px 18px}
+.done h1{font-size:30px;margin-bottom:18px}
+.contact{margin-top:16px}
+.contact h2{margin:0 0 12px;font-size:20px;font-weight:750;letter-spacing:-.02em;color:var(--tx)}
+.contact a{display:block;padding:12px 0;color:var(--ac);font-weight:650;text-decoration:none;border-top:1px solid var(--line);word-break:break-all}
+.contact a small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+#dot{position:fixed;left:10px;bottom:10px;width:8px;height:8px;margin:0;opacity:.6}
+#gear{position:fixed;top:8px;right:8px;background:none;border:0;color:var(--mut);opacity:.35;font-size:22px}

@@ -1,0 +1,11 @@
+{
+  // Имя воркера в Cloudflare. Поменяйте на своё.
+  "name": "html-slides",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  // Свой домен (необязательно). Без него сайт будет на <name>.<аккаунт>.workers.dev
+  // "routes": [{ "pattern": "slides.example.com", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

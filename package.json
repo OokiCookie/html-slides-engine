@@ -1,0 +1,14 @@
+{
+  "name": "html-slides-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HTML-презентация с пультом на телефоне, живой анкетой, обратной связью и отчётом",
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
+    "notes": "node tools/apply-notes.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анкета</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/forms.css">
+<meta name="theme-color" content="#F5F5F7">
+</head>
+<body>
+<span class="dot" id="dot"></span>
+<!-- Вход ведущего: шестерёнка → PIN → пульт или экран -->
+<button id="gear" aria-label="Вход ведущего">⚙</button>
+<div id="adm" class="card hide" style="position:fixed;top:44px;right:8px;width:220px;z-index:9">
+  <input type="password" id="pin" inputmode="numeric" placeholder="PIN" autocomplete="off">
+  <button class="btn block" id="goHost" style="padding:10px;font-size:15px">Я ведущий</button>
+  <button class="btn sec block" id="goScreen" style="padding:10px;font-size:15px">Я экран</button>
+  <div class="err" id="aerr"></div>
+</div>
+
+<div class="brand" id="brand"></div>
+
+<div id="closed" class="closed hide">Приём ответов закрыт.</div>
+
+<!-- шаг 1: имя (если включено в настройках) -->
+<form id="s1" class="hide" autocomplete="off">
+  <h1 id="nameTitle"></h1>
+  <input type="text" id="name" maxlength="60" autocomplete="name">
+  <div class="err" id="err1"></div>
+  <button type="submit" class="btn block">Далее</button>
+</form>
+
+<!-- шаг 2: вопросы из src/config.js -->
+<form id="s2" class="hide" autocomplete="off">
+  <h1 id="title"></h1>
+  <div id="qs"></div>
+  <div class="err" id="err"></div>
+  <button type="submit" class="btn block">Отправить</button>
+</form>
+
+<div id="done" class="done hide">
+  <h1>Спасибо!</h1>
+  <button class="btn sec" id="edit">Изменить ответ</button>
+</div>
+
+<script src="/common.js"></script>
+<script>
+let cfg = null, Q = [], open = true, me = null, editing = false, step = 1, ready = false, nameOn = true;
+let sel = {};
+let name = localStorage.getItem('hs_name') || '';
+
+function render() {
+  const S = cfg.survey;
+  nameOn = !!(S.name && S.name.enabled);
+  $('#brand').innerHTML = `<b>${esc(cfg.brand[0] || '')}<br><span>${esc(cfg.brand[1] || '')}</span></b>`;
+  $('#nameTitle').textContent = nameOn ? S.name.title : '';
+  $('#name').placeholder = nameOn ? S.name.placeholder || '' : '';
+  $('#name').value = name;
+  $('#title').textContent = S.title || '';
+  Q = S.questions;
+  $('#qs').innerHTML = Q.map((q) => renderQuestion(q, 'q-')).join('');
+  if (!nameOn) step = 2;
+  paint();
+}
+function paint() {
+  $$('.opt').forEach((e) => {
+    const q = Q.find((x) => x.id === e.dataset.q);
+    e.classList.toggle('on', !!q && isPicked(q, sel, e.dataset.id));
+  });
+}
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('.opt'); if (!o) return;
+  const q = Q.find((x) => x.id === o.dataset.q); if (!q) return;
+  pickOption(q, sel, o.dataset.id); paint();
+});
+
+function view() {
+  if (!ready) return;
+  const fill = open && (!me || editing);
+  $('#closed').classList.toggle('hide', open || !!me);
+  $('#s1').classList.toggle('hide', !(fill && step === 1));
+  $('#s2').classList.toggle('hide', !(fill && step === 2));
+  $('#done').classList.toggle('hide', !(me && !editing));
+}
+
+$('#s1').onsubmit = (e) => {
+  e.preventDefault();
+  name = $('#name').value.replace(/\s+/g, ' ').trim();
+  if (!name) { $('#err1').textContent = cfg.survey.name.title; return; }
+  localStorage.setItem('hs_name', name);
+  step = 2; view(); scrollTo(0, 0);
+};
+$('#s2').onsubmit = (e) => {
+  e.preventDefault();
+  $('#err').textContent = '';
+  const ans = { ...sel };
+  for (const q of Q) if (q.type === 'text') ans[q.id] = $('#q-' + q.id).value;
+  c.send({ t: 'submit', name, ans });
+  editing = false;
+};
+$('#edit').onclick = () => {
+  editing = true; step = 2; name = me.name;
+  sel = JSON.parse(JSON.stringify(me.ans || {}));
+  for (const q of Q) if (q.type === 'text') $('#q-' + q.id).value = sel[q.id] || '';
+  paint(); view(); scrollTo(0, 0);
+};
+
+// вход ведущего через шестерёнку
+let goTo = '/host';
+$('#gear').onclick = () => $('#adm').classList.toggle('hide');
+$('#goHost').onclick = () => { goTo = '/host'; c.send({ t: 'hostAuth', pin: $('#pin').value, as: 'host' }); };
+$('#goScreen').onclick = () => { goTo = '/deck'; c.send({ t: 'hostAuth', pin: $('#pin').value, as: 'screen' }); };
+
+const c = connect({
+  role: 'player', tokenKey: 'hs_pid',
+  onStatus(ok) { $('#dot').classList.toggle('ok', ok); },
+  onState(s) {
+    if (s.role !== 'player') return;
+    if (!cfg) { cfg = s.cfg; render(); }
+    open = s.open; me = s.me; ready = true;
+    view();
+  },
+  onMsg(m) {
+    if (m.t === 'hostToken') { setTimeout(() => { location.href = goTo; }, 50); return; }
+    if (m.t === 'err' && !$('#adm').classList.contains('hide')) { $('#aerr').textContent = m.msg; return; }
+    if (m.t === 'err') { $('#err').textContent = m.msg; editing = !!me; view(); }
+  },
+});
+</script>
+</body></html>

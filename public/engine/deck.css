@@ -1,0 +1,184 @@
+/* =====================================================================
+   html-slides-engine · базовые стили презентации
+   Сцена 1600×900, масштабируется под окно. Слайд = <section class="frame">.
+   Два стиля фона: .s2 (заголовок + панели) и .s3 (заголовок + бенто-плитки).
+   Свои стили слайдов пишите в deck.html, с префиксом .f-<id> — так они не задевают другие слайды.
+   ===================================================================== */
+
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(../fonts/inter-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(../fonts/inter-cyrillic.woff2) format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+
+[hidden] { display: none !important; }
+:root {
+  --ink: #16171D;
+  --muted: #6E717C;
+  --faint: #A3A6B1;
+  --line: #E4E5EB;
+  --bg2: #FBFBFD;
+  --bg3: #F5F5F7;
+  --indigo: #5B4DFF;
+  --sky: #38BDF8;
+  --red: #E5484D;
+  --green: #16A34A;
+  --g-indigo: linear-gradient(90deg, #5B4DFF, #38BDF8);
+  --g-warm: linear-gradient(90deg, #FF5C39, #E5484D 50%, #C2417A);
+  --g-fresh: linear-gradient(90deg, #10B981, #0EA5E9);
+  --g-violet: linear-gradient(90deg, #7C3AED, #EC4899);
+  --font: Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #D5D9E0; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+
+/* ---------- сцена и слайды ---------- */
+.stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; overflow: clip; transform-origin: center center; background: #ECEEF2; }
+/* неактивные слайды display:none — поэтому CSS-анимации запускаются заново при каждом входе на слайд */
+.frame { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; overflow: clip; display: none; }
+.frame.is-active { display: block; animation: fin .35s var(--ease) both; }
+@keyframes fin { from { opacity: 0; } to { opacity: 1; } }
+
+/* общий фон: светло-серый с точечной сеткой */
+.s2, .s3 { background-color: var(--bg3); background-image: radial-gradient(#D5D8E0 1.2px, transparent 1.2px); background-size: 28px 28px; }
+.glow { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(91, 77, 255, .30), rgba(56, 189, 248, .16) 55%, transparent); }
+.glow.warm { background: radial-gradient(closest-side, rgba(229, 72, 77, .24), rgba(255, 92, 57, .12) 55%, transparent); }
+
+/* ---------- стиль 2: заголовок + панели ---------- */
+.s2 h2 { position: absolute; left: 96px; top: 140px; margin: 0; font-size: 68px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; max-width: 1408px; white-space: nowrap; }
+.s2 .sub { position: absolute; left: 96px; top: 226px; margin: 0; font-size: 24px; line-height: 1.4; color: var(--muted); max-width: 1180px; }
+.panel { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16, 17, 26, .06), 0 12px 40px rgba(60, 50, 160, .12); }
+.panel-head { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #EEEFF3; font-size: 18px; color: var(--muted); }
+.panel-head b { color: var(--ink); font-weight: 600; }
+.pill { font-size: 15px; padding: 4px 12px; border-radius: 999px; background: #F1F0FF; color: var(--indigo); font-weight: 600; white-space: nowrap; }
+.pill.red { background: #FFECEC; color: var(--red); }
+.pill.green { background: #E8F7EE; color: var(--green); }
+.pill.grey { background: #F1F2F5; color: var(--muted); }
+
+/* ---------- стиль 3: заголовок + бенто ---------- */
+.s3 h2 { position: absolute; left: 80px; top: 136px; margin: 0; font-size: 72px; font-weight: 750; letter-spacing: -0.04em; line-height: 1.02; }
+.s3 h2 span { color: #9A9CA6; }
+.bento { position: absolute; left: 80px; right: 80px; top: 330px; bottom: 80px; display: grid; gap: 18px; }
+.tile { background: #fff; border-radius: 28px; padding: 30px 34px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 2px rgba(16, 17, 26, .04); }
+.tile .lbl { font-size: 18px; color: var(--muted); }
+.tile .txt { font-size: 24px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+.tile.accent { background: var(--indigo); color: #fff; }
+.accent .lbl { color: rgba(255, 255, 255, .75); }
+button.tile { border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+button.tile:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(16, 17, 26, .08); }
+button.tile:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.grad { background: var(--g, var(--g-indigo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.num { font-weight: 800; letter-spacing: -0.05em; line-height: .9; font-variant-numeric: tabular-nums; }
+
+/* ---------- кнопки ---------- */
+.btn { border: 0; cursor: pointer; font-size: 20px; font-weight: 600; padding: 14px 22px; border-radius: 12px; transition: background .2s, color .2s, opacity .2s; white-space: nowrap; }
+.btn:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.btn-main { background: var(--indigo); color: #fff; }
+.btn-ghost { background: #F1F0FF; color: var(--indigo); }
+
+/* ---------- строка блоков (маршрут) и навигация ---------- */
+.route { position: absolute; left: 96px; right: 96px; top: 46px; z-index: 5; transition: opacity .4s var(--ease); }
+.route.is-hidden { opacity: 0; pointer-events: none; }
+.route ol { list-style: none; margin: 0; padding: 0; display: flex; }
+.route li { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 18px; color: var(--faint); font-weight: 500; transition: color .4s var(--ease); }
+.route li:last-child { flex: none; }
+.route li:not(:last-child)::after { content: ""; flex: 1; height: 2px; margin: 0 16px 0 4px; background: #DCDEE5; border-radius: 2px; transition: background .4s var(--ease); }
+.route-btn { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 6px 10px; margin: -6px -10px; border-radius: 10px; transition: background .2s; white-space: nowrap; }
+.route-btn:hover { background: rgba(22, 23, 29, .06); }
+.route .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #DCDEE5; transition: background .4s var(--ease), box-shadow .4s var(--ease); }
+.route li.is-done { color: var(--muted); }
+.route li.is-done .dot, .route li.is-done::after { background: var(--ink); }
+.route li.is-active { color: var(--ink); font-weight: 650; }
+.route li.is-active .dot { background: var(--indigo); box-shadow: 0 0 0 5px rgba(91, 77, 255, .18); }
+
+.nav { position: absolute; right: 40px; bottom: 26px; z-index: 5; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
+.nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #D9DBE3; background: rgba(255, 255, 255, .8); cursor: pointer; font-size: 18px; line-height: 1; color: var(--muted); }
+.nav button:hover { color: var(--ink); border-color: var(--ink); }
+.count { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- палитра: список слева, подробности справа (data-pick + data-show) ---------- */
+.palette { left: 96px; right: 96px; top: 300px; bottom: 70px; display: grid; grid-template-rows: 72px 1fr; }
+.search { display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid #EEEFF3; font-size: 22px; color: var(--faint); }
+.pbody { display: grid; grid-template-columns: 540px 1fr; min-height: 0; }
+.mlist { list-style: none; margin: 0; padding: 10px 12px; border-right: 1px solid #EEEFF3; }
+.item { width: 100%; display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 16px; text-align: left; border: 0; background: transparent; padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: background .15s, opacity .2s; }
+.item:hover { background: #F4F4F8; }
+.item.on { background: #EEEDFF; }
+.item b { display: block; font-size: 21px; font-weight: 600; }
+.item small { display: block; font-size: 16px; color: var(--muted); margin-top: 2px; }
+.ico { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff; background: var(--indigo); }
+.mdetail { padding: 32px 40px; position: relative; }
+.mdetail h3 { margin: 0; font-size: 46px; font-weight: 700; letter-spacing: -0.03em; }
+.mdetail .for { margin: 6px 0 24px; font-size: 20px; color: var(--indigo); font-weight: 600; }
+.mdetail dl { display: grid; grid-template-columns: 150px 1fr; gap: 14px 18px; margin: 0; font-size: 20px; }
+.mdetail dt { color: var(--muted); }
+.mdetail dd { margin: 0; }
+.pane { display: none; }
+.pane.on { display: block; animation: rise .25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* точки-переключатели (data-pick в ряд) */
+.dots { display: flex; gap: 10px; }
+.dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: #D5D8E0; cursor: pointer; transition: background .2s, transform .2s; }
+.dots button.on { background: var(--indigo); transform: scale(1.25); }
+
+/* ---------- переключатели слоёв (data-tog) ---------- */
+.layer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; border: 1px solid #EEEFF3; background: #fff; text-align: left; cursor: pointer; transition: background .2s, border-color .2s; }
+.layer b { display: block; font-size: 21px; font-weight: 600; }
+.layer small { display: block; font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+.layer .sw { width: 52px; height: 28px; border-radius: 99px; background: #D5D8E0; position: relative; transition: background .2s; }
+.layer .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.layer.on { background: #F6F5FF; border-color: #DAD6FF; }
+.layer.on .sw { background: var(--indigo); }
+.layer.on .sw::after { transform: translateX(24px); }
+
+/* ---------- карточка-перевёртыш (data-flip) ---------- */
+.flip { cursor: pointer; justify-content: flex-start !important; gap: 0; }
+.flip .face { position: absolute; inset: 30px 34px; display: flex; flex-direction: column; justify-content: space-between; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.flip .back { opacity: 0; transform: translateY(12px); }
+.flip.open .front { opacity: 0; transform: translateY(-12px); }
+.flip.open .back { opacity: 1; transform: none; }
+
+/* ---------- галочка (data-check) ---------- */
+.tick { display: flex; align-items: center; gap: 14px; border: 0; background: transparent; padding: 8px 0; cursor: pointer; text-align: left; font-size: 22px; font-weight: 600; }
+.tick .box { width: 30px; height: 30px; flex: none; border-radius: 8px; border: 2px solid #D5D8E0; display: grid; place-items: center; font-size: 18px; color: transparent; transition: background .2s, border-color .2s; }
+.tick.on .box { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ---------- пошаговое появление (data-step / data-auto="reveal:…") ---------- */
+.rv { opacity: 0; transform: translateY(10px); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.rv.on { opacity: 1; transform: none; }
+
+/* ---------- чат (для демонстраций диалога) ---------- */
+.msg { max-width: 82%; padding: 14px 20px; border-radius: 18px; font-size: 22px; line-height: 1.35; }
+.msg.user { align-self: flex-end; background: var(--indigo); color: #fff; border-bottom-right-radius: 6px; }
+.msg.ai { align-self: flex-start; background: #F1F2F5; border-bottom-left-radius: 6px; }
+
+/* ---------- живой график анкеты (data-poll) ---------- */
+.pb { display: grid; grid-template-columns: 1fr 44px; grid-template-areas: "l l" "t n"; grid-template-rows: auto 12px; column-gap: 12px; row-gap: 6px; align-items: center; }
+.pb .pl { grid-area: l; font-size: 19px; line-height: 1.25; font-weight: 550; }
+.pb .pt { grid-area: t; height: 12px; border-radius: 6px; background: #EEEEF4; overflow: hidden; }
+.pb .pt i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--g-indigo); transition: width .6s var(--ease); }
+.pb .pn { grid-area: n; font-size: 20px; text-align: right; line-height: 1; margin-top: -2px; font-weight: 700; }
+.poll { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- QR (data-qr) ---------- */
+.qr-card { height: 100%; background: #fff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16, 17, 26, .04); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.qr-card [data-qr] { width: 330px; height: 330px; }
+.qr-card [data-qr] svg, [data-qr] svg { width: 100%; height: 100%; display: block; }
+.qr-card [data-qr-url] { font-size: 22px; font-weight: 650; color: var(--indigo); }
+
+/* ---------- разделитель блока (.f-div) ---------- */
+.f-div .dv-num { position: absolute; left: 80px; top: 190px; font-size: 340px; font-weight: 800; letter-spacing: -0.06em; line-height: .9; background-size: 220% 220%; z-index: 2; }
+.f-div .dv-h { position: absolute; left: 96px; top: 540px; margin: 0; font-size: 96px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; z-index: 2; }
+.f-div .dv-sub { position: absolute; left: 96px; top: 660px; margin: 0; font-size: 32px; color: var(--muted); max-width: 900px; line-height: 1.3; z-index: 2; }
+.f-div.is-active .dv-num { animation: dv-in .9s cubic-bezier(.2, .8, .2, 1) both, dv-shift 7s ease-in-out .9s infinite alternate; }
+.f-div.is-active .dv-h { animation: dv-up .7s cubic-bezier(.2, .8, .2, 1) .25s both; }
+.f-div.is-active .dv-sub { animation: dv-up .7s cubic-bezier(.2, .8, .2, 1) .42s both; }
+@keyframes dv-in { from { opacity: 0; transform: translateY(60px) scale(.86); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes dv-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes dv-shift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
