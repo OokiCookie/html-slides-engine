@@ -1,21 +1,46 @@
-MIT License
+Copyright (c) 2026 OokiCookie (https://github.com/OokiCookie). Все права защищены.
 
-Copyright (c) 2026 html-slides-engine contributors
+Этот репозиторий открыт только для просмотра.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Без предварительного письменного разрешения правообладателя запрещается
+использовать, копировать, изменять, объединять с другими работами, публиковать,
+распространять, сублицензировать, продавать программное обеспечение и
+документацию из этого репозитория или его части, а также создавать на их основе
+производные работы, в том числе с помощью систем искусственного интеллекта.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Разрешение запрашивается у правообладателя через GitHub: https://github.com/OokiCookie
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Просмотр репозитория на GitHub и создание форка средствами GitHub допускаются
+только в объёме, предусмотренном Условиями использования GitHub, и не дают права
+использовать содержимое иначе, чем указано выше.
+
+Компоненты третьих лиц распространяются на условиях своих лицензий и этим
+текстом не затрагиваются:
+  - шрифт Inter — SIL Open Font License 1.1 (public/fonts/LICENSE.txt);
+  - генератор QR-кодов — MIT (заголовок файла public/qrcode.js).
+
+ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ.
+
+---
+
+Copyright (c) 2026 OokiCookie (https://github.com/OokiCookie). All rights reserved.
+
+This repository is published for viewing only.
+
+No part of the software or documentation in this repository may be used, copied,
+modified, merged, published, distributed, sublicensed, sold, or used to create
+derivative works (including by means of AI systems) without the prior written
+permission of the copyright holder.
+
+To request permission, contact the copyright holder via GitHub:
+https://github.com/OokiCookie
+
+Viewing the repository on GitHub and forking it through GitHub's interface are
+permitted only to the extent required by the GitHub Terms of Service and grant
+no other rights to the contents.
+
+Third-party components remain under their own licenses and are not affected:
+  - Inter font — SIL Open Font License 1.1 (public/fonts/LICENSE.txt);
+  - QR code generator — MIT (header of public/qrcode.js).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

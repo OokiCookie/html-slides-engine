@@ -1,5 +1,7 @@
 # html-slides-engine
 
+> © OokiCookie. Все права защищены. Использование без разрешения автора запрещено — см. [LICENSE](LICENSE).
+
 Движок для живых HTML-презентаций: слайды в браузере, пульт ведущего на телефоне, анкета зала по QR, обратная связь, отчёт и выводы ИИ. Работает на Cloudflare Workers (бесплатного тарифа хватает), без сборки и без фреймворков.
 
 Репозиторий задуман так, чтобы его можно было **отдать ИИ-ассистенту** (Claude Code, Cursor, Codex и т. п.) и получить свою презентацию под своё мероприятие. Инструкции для ассистента — в [AGENTS.md](AGENTS.md).
@@ -87,9 +89,11 @@ tools/
   apply-notes.mjs переносит правки заметок с пульта в deck.html
 ```
 
-## Лицензии
+## Лицензия
 
-Код — MIT ([LICENSE](LICENSE)). Шрифт Inter — SIL OFL 1.1 ([public/fonts/LICENSE.txt](public/fonts/LICENSE.txt)). Генератор QR — MIT (заголовок в [public/qrcode.js](public/qrcode.js)).
+© OokiCookie. **Все права защищены.** Репозиторий открыт только для просмотра: использовать, копировать, изменять и распространять код и документацию, в том числе с помощью ИИ-ассистентов, можно только с письменного разрешения автора. Запрос — через [GitHub](https://github.com/OokiCookie). Полный текст — [LICENSE](LICENSE).
+
+Сторонние компоненты — на своих лицензиях: шрифт Inter — SIL OFL 1.1 ([public/fonts/LICENSE.txt](public/fonts/LICENSE.txt)), генератор QR — MIT (заголовок в [public/qrcode.js](public/qrcode.js)).
 
 ---
 
@@ -97,7 +101,9 @@ tools/
 
 **html-slides-engine** is a zero-build engine for live HTML presentations on Cloudflare Workers + Durable Objects: a 1600×900 slide deck, a phone remote with a tappable mirror of the current slide and speaker notes, an audience survey via QR with live charts on slides, an end-of-session feedback form, a report overlay / printable `/report`, and optional Gemini-generated insights. Survey data auto-deletes 24 h after the last answer.
 
-Customize three things: questions in `src/config.js`, slides in `public/deck.html`, theme in `public/engine/deck.css`. The repository is meant to be handed to an AI coding assistant — see [AGENTS.md](AGENTS.md) for the workflow it should follow. UI texts and docs are in Russian; translate `src/config.js` and the page texts to localize.
+Customize three things: questions in `src/config.js`, slides in `public/deck.html`, theme in `public/engine/deck.css`. The repository is meant to be handed to an AI coding assistant — see [AGENTS.md](AGENTS.md) for the workflow it should follow. UI texts and docs are in Russian.
+
+**License:** © OokiCookie, all rights reserved. Viewing only; any use, copying, modification or distribution requires the author's prior written permission — see [LICENSE](LICENSE).
 
 ```bash
 npm install && cp .dev.vars.example .dev.vars && npm run dev
