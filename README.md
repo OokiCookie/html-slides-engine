@@ -63,8 +63,9 @@ npm run deploy
 - [docs/speaker-notes.md](docs/speaker-notes.md) — заметки докладчика и их правка с пульта
 - [docs/design.md](docs/design.md) — дизайн-система слайдов
 - [docs/deploy.md](docs/deploy.md) — запуск и выкладка
-- [docs/accounts-setup.md](docs/accounts-setup.md) — аккаунт Cloudflare и выкладка по шагам
-- [docs/hosting-modes.md](docs/hosting-modes.md) — режимы с хостингом и без, вопросы для выбора
+- [docs/accounts-setup.md](docs/accounts-setup.md) - аккаунт Cloudflare и выкладка по шагам
+- [docs/hosting-modes.md](docs/hosting-modes.md) - режимы с хостингом и без, вопросы для выбора
+- [docs/modes-b-c-plan.md](docs/modes-b-c-plan.md) - режимы B и C: решения, проверки, задачи
 - [docs/privacy.md](docs/privacy.md) — какие данные собираются и где лежат
 
 ## Структура
@@ -76,7 +77,7 @@ src/
   config.js       ← ваши вопросы и тексты
 public/
   deck.html       ← ваши слайды
-  engine/         движок презентации (deck.css, deck.js)
+  engine/         движок презентации (deck.css, deck.js); p2p.js: транспорт WebRTC для режима C, пока не подключён
   deck-client.js  связь презентации с сервером (экран и копия на пульте)
   host.html       пульт ведущего
   index.html      анкета
@@ -86,6 +87,7 @@ public/
   fonts/          Inter (OFL)
 tools/
   apply-notes.mjs переносит правки заметок с пульта в deck.html
+  p2p-test.cjs    проверка engine/p2p.js в браузере (нужен Playwright)
 ```
 
 ## Лицензия
