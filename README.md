@@ -24,7 +24,7 @@
 
 ## Быстрый старт
 
-Нужны [Node.js](https://nodejs.org) 22+ и аккаунт Cloudflare (для выкладки).
+Нужны [Node.js](https://nodejs.org) 22.19+ и аккаунт Cloudflare (для выкладки).
 
 ```bash
 npm install
@@ -66,6 +66,7 @@ npm run deploy
 - [docs/accounts-setup.md](docs/accounts-setup.md) - аккаунт Cloudflare и выкладка по шагам
 - [docs/hosting-modes.md](docs/hosting-modes.md) - режимы с хостингом и без, вопросы для выбора
 - [docs/modes-b-c-plan.md](docs/modes-b-c-plan.md) - режимы B и C: решения, проверки, задачи
+- [docs/findings.md](docs/findings.md) - журнал находок ревью: что проверено, что исправлено, что осталось
 - [docs/privacy.md](docs/privacy.md) — какие данные собираются и где лежат
 
 ## Структура
