@@ -347,7 +347,7 @@ export class Room extends DurableObject {
     };
   }
 
-  // Сводка обратной связи. texts — последние ответы на текстовый вопрос из report.texts (без имён: отзывы анонимные).
+  // Сводка обратной связи. texts - последние ответы на текстовый вопрос из report.texts (без имён: отзывы анонимные).
   fbAgg() {
     const F = Object.values(this.survey.fb).sort((a, b) => a.ts - b.ts);
     const met = {};

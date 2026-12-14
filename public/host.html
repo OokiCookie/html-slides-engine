@@ -80,7 +80,7 @@
 
   <!-- ОТЗЫВЫ -->
   <section id="tab-fb" class="hide">
-    <div class="card">Отзывов: <b id="fbTotal">0</b> · средняя оценка <b id="fbAvg">–</b></div>
+    <div class="card">Отзывов: <b id="fbTotal">0</b>, средняя оценка <b id="fbAvg">-</b></div>
     <div id="fbBars" class="card"></div>
     <div class="row2" style="margin-top:12px">
       <a class="btn sec" href="/report" target="_blank" style="text-align:center;text-decoration:none">Отчёт в PDF</a>
@@ -127,7 +127,7 @@ $('#fm').onclick = () => { fs = Math.max(12, fs - 2); localStorage.setItem('hs_f
 $('#fp').onclick = () => { fs = Math.min(34, fs + 2); localStorage.setItem('hs_fs', fs); draw(); grow(); };
 
 /* ---- правка заметок ---- */
-// ed: { id, pending } — слайд, который правится; pending: отправленная правка, ждём её в состоянии с сервера
+// ed: { id, pending } - слайд, который правится; pending: отправленная правка, ждём её в состоянии с сервера
 let ed = null, edSent = false;
 const eN = $('#eNotes'), eA = $('#eAsk');
 // высота поля по тексту; на время пересчёта поле сжимается, и без восстановления прокрутки страница прыгала бы вверх
@@ -223,13 +223,13 @@ function barList(title, items) {
 function drawFb() {
   const F = S.survey.fb || [], C = S.cfg.feedback, max = C.rating.max || 5, M = C.met;
   $('#fbTotal').textContent = F.length;
-  $('#fbAvg').textContent = F.length ? (F.reduce((a, r) => a + r.rating, 0) / F.length).toFixed(1).replace('.', ',') : '–';
+  $('#fbAvg').textContent = F.length ? (F.reduce((a, r) => a + r.rating, 0) / F.length).toFixed(1).replace('.', ',') : '-';
   let met = '';
   if (M) {
     const mq = qs().find((q) => q.id === M.from);
     met = (mq ? mq.options : []).map((o) => {
       const v = F.map((r) => r.met[o.id]).filter(Boolean); if (!v.length) return '';
-      return `<div class="bar"><span class="l">${esc(o.label)}</span><span class="n" style="width:auto">${M.options.map((m) => `${esc(m.label)} ${v.filter((x) => x === m.id).length}`).join(' · ')}</span></div>`;
+      return `<div class="bar"><span class="l">${esc(o.label)}</span><span class="n" style="width:auto">${M.options.map((m) => `${esc(m.label)} ${v.filter((x) => x === m.id).length}`).join(', ')}</span></div>`;
     }).join('');
   }
   const has = (r, q, o) => [].concat(r.ans[q.id] == null ? [] : r.ans[q.id]).some((x) => String(x) === String(o.id));
@@ -281,7 +281,7 @@ function draw() {
   $('#ask').textContent = (cur && cur.ask) || '';
   $('#ask').classList.toggle('hide', !!ed || !(cur && cur.ask));
   const nx = d.slides[d.i + 1];
-  $('#nask').textContent = nx && nx.ask ? ' · 🙋 вопрос залу' : '';
+  $('#nask').textContent = nx && nx.ask ? ', 🙋 вопрос залу' : '';
   // кнопки по атрибутам слайда: data-overlay="/страница.html" и data-remote="report"
   $('#pageBtn').textContent = S.view.mode === 'page' ? 'Закрыть страницу' : 'Страница';
   $('#pageBtn').classList.toggle('hide', !((cur && cur.overlay) || S.view.mode === 'page'));
@@ -306,7 +306,7 @@ function draw() {
   $$('#charts button').forEach((b) => b.classList.toggle('sec', b.dataset.ch !== S.view.chart));
   $('#bars').innerHTML = bars(S);
   $('#resp').innerHTML = S.survey.rows.map((r, k) => {
-    const sum = qs().filter((q) => q.type !== 'multi').map((q) => esc(q.type === 'text' ? r.ans[q.id] || '' : lab(q, r.ans[q.id]))).filter(Boolean).join(' · ');
+    const sum = qs().filter((q) => q.type !== 'multi').map((q) => esc(q.type === 'text' ? r.ans[q.id] || '' : lab(q, r.ans[q.id]))).filter(Boolean).join(', ');
     return `<div class="resp"><button data-rm="${esc(r.pid)}">×</button><b>${esc(r.name || 'Участник ' + (k + 1))}</b>
       <small>${sum}</small></div>`;
   }).join('') || '<small style="color:var(--mut)">пока никого</small>';

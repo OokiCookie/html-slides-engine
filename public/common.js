@@ -37,7 +37,7 @@
   window.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
   // Варианты ответа для вопросов single/multi из настроек (src/config.js).
-  // sel — объект ответов { [id вопроса]: значение }; после клика по варианту вызывается onChange.
+  // sel - объект ответов { [id вопроса]: значение }; после клика по варианту вызывается onChange.
   window.renderQuestion = function (q, prefix) {
     const id = (prefix || '') + q.id;
     if (q.type === 'text') return `<label class="f" for="${esc(id)}">${esc(q.label)}</label><textarea id="${esc(id)}" data-q="${esc(q.id)}" maxlength="${q.max || 500}"></textarea>`;

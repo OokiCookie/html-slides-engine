@@ -1,10 +1,10 @@
 // Вписывает правки заметок и «вопросов залу», сделанные на пульте, в файлы презентации.
 // На пульте правки хранятся на сервере поверх заметок из deck.html; этот скрипт переносит их в сами файлы.
 //
-//   node tools/apply-notes.mjs                       — локальный сервер (ws://localhost:8788), PIN из .dev.vars
-//   node tools/apply-notes.mjs --url wss://ваш-сайт   — свой сайт; PIN из --pin или переменной SLIDES_PIN
-//   node tools/apply-notes.mjs --dry                 — только показать, что изменится
-//   node tools/apply-notes.mjs file1.html file2.html — какие файлы править (по умолчанию public/deck.html)
+//   node tools/apply-notes.mjs                       - локальный сервер (ws://localhost:8788), PIN из .dev.vars
+//   node tools/apply-notes.mjs --url wss://ваш-сайт   - свой сайт; PIN из --pin или переменной SLIDES_PIN
+//   node tools/apply-notes.mjs --dry                 - только показать, что изменится
+//   node tools/apply-notes.mjs file1.html file2.html - какие файлы править (по умолчанию public/deck.html)
 //
 // Перед записью копии файлов кладутся в папку notes-backup (она в .gitignore).
 // Нужен Node.js 22+ (встроенный WebSocket).

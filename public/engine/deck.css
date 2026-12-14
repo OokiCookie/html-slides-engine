@@ -1,8 +1,8 @@
 /* =====================================================================
-   html-slides-engine · базовые стили презентации
+   html-slides-engine: базовые стили презентации
    Сцена 1600×900, масштабируется под окно. Слайд = <section class="frame">.
    Два стиля фона: .s2 (заголовок + панели) и .s3 (заголовок + бенто-плитки).
-   Свои стили слайдов пишите в deck.html, с префиксом .f-<id> — так они не задевают другие слайды.
+   Свои стили слайдов пишите в deck.html, с префиксом .f-<id> - так они не задевают другие слайды.
    ===================================================================== */
 
 @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap;
@@ -18,7 +18,6 @@
   --muted: #6E717C;
   --faint: #A3A6B1;
   --line: #E4E5EB;
-  --bg2: #FBFBFD;
   --bg3: #F5F5F7;
   --indigo: #5B4DFF;
   --sky: #38BDF8;
@@ -38,7 +37,7 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- сцена и слайды ---------- */
 .stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; overflow: clip; transform-origin: center center; background: #ECEEF2; }
-/* неактивные слайды display:none — поэтому CSS-анимации запускаются заново при каждом входе на слайд */
+/* неактивные слайды display:none - поэтому CSS-анимации запускаются заново при каждом входе на слайд */
 .frame { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; overflow: clip; display: none; }
 .frame.is-active { display: block; animation: fin .35s var(--ease) both; }
 @keyframes fin { from { opacity: 0; } to { opacity: 1; } }

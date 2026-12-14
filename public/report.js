@@ -43,7 +43,7 @@
     return order.map((i) => `<div class="trp-r"><span class="l">${esc(opts[i].label)}</span><span class="t"><i style="width:${(arr[i] || 0) / max * 100}%"></i></span><span class="n">${arr[i] || 0}</span></div>`).join('');
   }
 
-  // Вопрос по ссылке из настроек: 'level' — анкета в начале, 'fb:take' — обратная связь.
+  // Вопрос по ссылке из настроек: 'level' - анкета в начале, 'fb:take' - обратная связь.
   function ref(cfg, a, key) {
     if (!key) return null;
     const fb = /^fb:/.test(key), id = key.replace(/^fb:/, '');
@@ -61,14 +61,14 @@
       if (k.kind === 'total') return kpi(N, k.label);
       if (k.kind === 'option') {
         const r = ref(cfg, a, k.q); const i = r ? r.q.options.findIndex((o) => String(o.id) === String(k.option)) : -1;
-        return kpi(N && i >= 0 ? r.arr[i] || 0 : '–', k.label);
+        return kpi(N && i >= 0 ? r.arr[i] || 0 : '-', k.label);
       }
       if (k.kind === 'avg') {
         const r = ref(cfg, a, k.q); let s = 0, n = 0;
         if (r) r.q.options.forEach((o, i) => { const c = r.arr[i] || 0; if (typeof o.id === 'number') { s += o.id * c; n += c; } });
-        return kpi(n ? `${num((s / n).toFixed(1))}${k.suffix ? `<em> ${esc(k.suffix)}</em>` : ''}` : '–', k.label);
+        return kpi(n ? `${num((s / n).toFixed(1))}${k.suffix ? `<em> ${esc(k.suffix)}</em>` : ''}` : '-', k.label);
       }
-      if (k.kind === 'rating') return kpi(f.total ? `${num(f.rating)}${k.suffix ? `<em> ${esc(k.suffix)}</em>` : ''}` : '–', f.total ? `${k.label}, ${f.total} ${plural(f.total, 'отзыв', 'отзыва', 'отзывов')}` : k.label);
+      if (k.kind === 'rating') return kpi(f.total ? `${num(f.rating)}${k.suffix ? `<em> ${esc(k.suffix)}</em>` : ''}` : '-', f.total ? `${k.label}, ${f.total} ${plural(f.total, 'отзыв', 'отзыва', 'отзывов')}` : k.label);
       return '';
     }).join('');
 

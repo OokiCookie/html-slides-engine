@@ -1,21 +1,21 @@
 /* =====================================================================
-   html-slides-engine · движок презентации
+   html-slides-engine: движок презентации
    Подключается в конце <body> после всех слайдов: <script src="engine/deck.js"></script>
 
    ГЛАВНОЕ ПРАВИЛО: всё состояние интерактива хранится в CSS-классах элементов слайда.
    Пульт на телефоне показывает копию слайда и синхронизирует её именно по классам
    (по порядковому номеру элемента внутри слайда). Поэтому:
-     • меняйте классы, а не текст и не style (исключение — живые графики анкеты, их рисует deck-client.js);
+     • меняйте классы, а не текст и не style (исключение - живые графики анкеты, их рисует deck-client.js);
      • не добавляйте и не удаляйте элементы внутри слайда во время показа;
      • при входе на слайд все классы возвращаются к исходным (как в HTML).
 
-   Атрибуты (подробно — docs/slides.md):
+   Атрибуты (подробно - docs/slides.md):
      data-jump="id"            перейти на слайд с data-id="id"
      data-next                 следующий слайд
      data-pick="группа:ключ"   выбрать вариант: всем [data-pick|data-show] этой группы класс on только у ключа
      data-show="группа:ключ"   панель, которая видна (класс on), когда выбран ключ
      data-tog="класс"          переключить класс на слайде (и on/off на самой кнопке)
-     data-cycle="a,b,"         по кругу менять классы слайда (пусто = без класса); data-cycle-target="self" — на самой кнопке
+     data-cycle="a,b,"         по кругу менять классы слайда (пусто = без класса); data-cycle-target="self" - на самой кнопке
      data-flip                 карточка-перевёртыш: класс open
      data-check                отметка: класс on на самом элементе
      data-step                 показать следующий скрытый .rv внутри элемента (или внутри слайда, data-step="slide")
@@ -44,7 +44,7 @@
 
   /* ---------- строка блоков ---------- */
   // <nav class="route" data-route="Знакомство|Основы|Практика"></nav> строится сама.
-  // Номер блока у слайда — data-block (1, 2, 3…). data-block="0" — слайд без строки (обложка, разделитель).
+  // Номер блока у слайда - data-block (1, 2, 3…). data-block="0" - слайд без строки (обложка, разделитель).
   var routeEl = stage.querySelector('.route');
   if (routeEl && !routeEl.querySelector('li') && routeEl.dataset.route) {
     var ol = document.createElement('ol');
@@ -199,7 +199,7 @@
     stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit);
-  // фокус на кнопке внутри overflow:clip может прокрутить слайд — возвращаем на место
+  // фокус на кнопке внутри overflow:clip может прокрутить слайд - возвращаем на место
   document.addEventListener('scroll', function (e) {
     var el = e.target === document ? document.scrollingElement : e.target;
     if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
