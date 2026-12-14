@@ -2,7 +2,7 @@
 
 > © OokiCookie. Все права защищены. Использование без разрешения автора запрещено — см. [LICENSE](LICENSE).
 
-Движок для живых HTML-презентаций: слайды в браузере, пульт ведущего на телефоне, анкета зала по QR, обратная связь, отчёт и выводы ИИ. Работает на Cloudflare Workers (бесплатного тарифа хватает), без сборки и без фреймворков.
+Движок для живых HTML-презентаций: слайды в браузере, пульт ведущего на телефоне, анкета зала по QR, обратная связь и отчёт. Работает на Cloudflare Workers (бесплатного тарифа хватает), без сборки и без фреймворков.
 
 Репозиторий задуман так, чтобы его можно было **отдать ИИ-ассистенту** (Claude Code, Cursor, Codex и т. п.) и получить свою презентацию под своё мероприятие. Инструкции для ассистента — в [AGENTS.md](AGENTS.md).
 
@@ -15,11 +15,10 @@
 | Анкета | `/` | Открывается по QR с первого слайда. Вопросы задаются в одном файле. Ответы сразу видны на слайде живыми графиками. |
 | Обратная связь | `/feedback` | QR на последнем слайде. Оценка, «сбылись ли ожидания» (по ответам первой анкеты), свои вопросы. |
 | Отчёт | поверх слайдов и `/report` | Сводка по залу; `/report` — для сохранения в PDF вместе с таблицами ответов. |
-| Выводы ИИ | кнопка на пульте | Gemini получает обезличенную сводку и пишет 3–4 вывода для зала. Необязательно. |
 
 ## Хостинг
 
-Всё работает на одном Cloudflare Worker: статика из `public/` через Workers Static Assets, состояние в одном Durable Object (SQLite), связь пульта, экрана и анкет — WebSocket `/ws`. PIN ведущего и ключ Gemini хранятся как секреты воркера. Адрес — `*.workers.dev` или свой домен в Cloudflare. Подробно: [docs/deploy.md](docs/deploy.md#где-это-живёт).
+Всё работает на одном Cloudflare Worker: статика из `public/` через Workers Static Assets, состояние в одном Durable Object (SQLite), связь пульта, экрана и анкет — WebSocket `/ws`. PIN ведущего хранится как секрет воркера. Адрес — `*.workers.dev` или свой домен в Cloudflare. Подробно: [docs/deploy.md](docs/deploy.md#где-это-живёт).
 
 Данные анкет **стираются сами через 24 часа** после последнего ответа.
 
@@ -41,7 +40,6 @@ npm run dev                         # http://localhost:8788
 ```bash
 npx wrangler login
 npx wrangler secret put HOST_PIN          # PIN ведущего на сайте
-npx wrangler secret put GEMINI_API_KEY    # необязательно, для «Выводов ИИ»
 npm run deploy
 ```
 
@@ -62,7 +60,6 @@ npm run deploy
 - [docs/slides.md](docs/slides.md) — как писать слайды: разметка, атрибуты, автосмена, расширения
 - [docs/remote.md](docs/remote.md) — пульт: копия слайда, нажатия, кнопки, ограничения
 - [docs/config.md](docs/config.md) — анкета, обратная связь, отчёт
-- [docs/ai-insights.md](docs/ai-insights.md) — выводы ИИ
 - [docs/speaker-notes.md](docs/speaker-notes.md) — заметки докладчика и их правка с пульта
 - [docs/design.md](docs/design.md) — дизайн-система слайдов
 - [docs/deploy.md](docs/deploy.md) — запуск и выкладка
@@ -99,7 +96,7 @@ tools/
 
 ## English summary
 
-**html-slides-engine** is a zero-build engine for live HTML presentations on Cloudflare Workers + Durable Objects: a 1600×900 slide deck, a phone remote with a tappable mirror of the current slide and speaker notes, an audience survey via QR with live charts on slides, an end-of-session feedback form, a report overlay / printable `/report`, and optional Gemini-generated insights. Survey data auto-deletes 24 h after the last answer.
+**html-slides-engine** is a zero-build engine for live HTML presentations on Cloudflare Workers + Durable Objects: a 1600×900 slide deck, a phone remote with a tappable mirror of the current slide and speaker notes, an audience survey via QR with live charts on slides, an end-of-session feedback form, a report overlay / printable `/report`. Survey data auto-deletes 24 h after the last answer.
 
 Customize three things: questions in `src/config.js`, slides in `public/deck.html`, theme in `public/engine/deck.css`. The repository is meant to be handed to an AI coding assistant — see [AGENTS.md](AGENTS.md) for the workflow it should follow. UI texts and docs are in Russian.
 

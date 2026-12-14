@@ -7,7 +7,7 @@
 - **Статика** (`public/`: слайды, пульт, анкеты, шрифты) отдаётся через Workers Static Assets — привязка `ASSETS` в `wrangler.jsonc`.
 - **Состояние** (ответы, отзывы, текущий слайд, правки заметок) — в одном **Durable Object** `Room` с хранилищем SQLite (привязка `ROOM`, миграция `new_sqlite_classes`).
 - **Связь в реальном времени** — WebSocket на `/ws`, который Worker передаёт в Durable Object (Hibernation API: пока тихо, объект не тратит ресурсы).
-- **Секреты** — `HOST_PIN` и необязательный `GEMINI_API_KEY` хранятся в Cloudflare как секреты воркера, в коде их нет.
+- **Секреты** — `HOST_PIN` хранится в Cloudflare как секрет воркера, в коде их нет.
 - **Адрес** — `https://<name>.<ваш-поддомен>.workers.dev` или свой домен, если он обслуживается Cloudflare (custom domain в `routes`).
 
 Сервера, базы данных и сборки нет. Бесплатного тарифа Workers хватает на мероприятие в несколько сотен человек. Выкладка — одна команда `wrangler deploy`.
@@ -16,7 +16,7 @@
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars     # HOST_PIN=1234, при желании GEMINI_API_KEY
+cp .dev.vars.example .dev.vars     # HOST_PIN=1234
 npm run dev                        # http://localhost:8788
 ```
 
@@ -32,7 +32,6 @@ npm run dev                        # http://localhost:8788
 4. Секреты:
    ```bash
    npx wrangler secret put HOST_PIN
-   npx wrangler secret put GEMINI_API_KEY     # необязательно
    ```
 5. `npm run deploy`
 

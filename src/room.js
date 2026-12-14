@@ -60,7 +60,6 @@ export class Room extends DurableObject {
       // Правки заметок с пульта: { [data-id]: { notes?, ask? } }. Исходные тексты из презентации: base.
       this.edits = (await ctx.storage.get('edits')) || {};
       this.base = (await ctx.storage.get('base')) || {};
-      this.insights = (await ctx.storage.get('insights')) || null;
     });
   }
 
@@ -102,8 +101,6 @@ export class Room extends DurableObject {
 
   async wipe() {
     this.survey = freshSurvey();
-    this.insights = null;
-    await this.ctx.storage.delete('insights');
     this.view = { mode: 'deck', chart: this.view.chart };
     await this.ctx.storage.put('survey', this.survey);
     await this.ctx.storage.put('view', this.view);
@@ -305,21 +302,6 @@ export class Room extends DurableObject {
         delete this.survey.fb[m.fid];
         await this.saveSurvey();
         return;
-      case 'insights': {
-        host();
-        if (this.insightsBusy) throw new Error('Модель уже думает');
-        const key = this.env.GEMINI_API_KEY;
-        if (!key) throw new Error('Не задан ключ GEMINI_API_KEY');
-        const a = this.agg();
-        if (!a.total) throw new Error('Нет ответов анкеты');
-        this.insightsBusy = true;
-        this.broadcast();
-        try {
-          this.insights = { items: await this.askGemini(key, a), ts: Date.now() };
-          await this.ctx.storage.put('insights', this.insights);
-        } finally { this.insightsBusy = false; }
-        return;
-      }
       case 'wipe':
         host();
         await this.wipe();
@@ -362,7 +344,6 @@ export class Room extends DurableObject {
       total: rows.length,
       q,
       fb: this.fbAgg(),
-      ai: { items: this.insights ? this.insights.items : [], busy: !!this.insightsBusy },
     };
   }
 
@@ -386,60 +367,6 @@ export class Room extends DurableObject {
     };
   }
 
-  // Обезличенная сводка для модели: подписи вариантов, числа и свободные ответы. Имён нет.
-  summary(a) {
-    const named = (x, arr) => Object.fromEntries(x.options.map((o, i) => [o.label, arr[i] || 0]));
-    const out = { start: { respondents: a.total } };
-    for (const x of SQ.filter(isChoice)) out.start[x.label] = named(x, a.q[x.id]);
-    const f = a.fb;
-    if (f.total) {
-      out.feedback = {
-        respondents: f.total,
-        [`${CONFIG.feedback.rating.label} (среднее из ${RATING_MAX})`]: f.rating,
-        distribution: Object.fromEntries(f.dist.map((n, i) => [String(i + 1), n])),
-      };
-      if (MET) {
-        const mq = qById(SQ, MET.from);
-        out.feedback[MET.label] = Object.fromEntries((mq ? mq.options : [])
-          .map((o) => [o.label, Object.fromEntries(MET.options.map((v, i) => [v.label, f.met[o.id][i]]))])
-          .filter(([, v]) => Object.values(v).some(Boolean)));
-      }
-      for (const x of FQ.filter(isChoice)) out.feedback[x.label] = named(x, f.q[x.id]);
-    }
-    const texts = {};
-    const rows = Object.values(this.survey.rows), F = Object.values(this.survey.fb);
-    for (const x of SQ.filter((x) => x.type === 'text')) texts[x.label] = rows.map((r) => r.ans[x.id]).filter(Boolean).slice(-20).map((t) => t.slice(0, 300));
-    for (const x of FQ.filter((x) => x.type === 'text')) texts[x.label] = [...new Set(F.map((r) => r.ans[x.id]).filter(Boolean))].slice(-20).map((t) => t.slice(0, 300));
-    if (Object.values(texts).some((v) => v.length)) out.texts = texts;
-    return out;
-  }
-
-  async askGemini(key, a) {
-    const cfg = CONFIG.insights;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: cfg.prompt.replace('{{event}}', CONFIG.event || '') }] },
-        contents: [{ role: 'user', parts: [{ text: JSON.stringify(this.summary(a), null, 1) }] }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 2000,
-          responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { insights: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['insights'] },
-        },
-      }),
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error('Модель: ' + ((j.error && j.error.message) || res.status));
-    const text = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
-    let items;
-    try { items = JSON.parse(text).insights; } catch { throw new Error('Модель вернула непонятный ответ'); }
-    items = (Array.isArray(items) ? items : []).map((t) => clip(t, 200)).filter(Boolean).slice(0, cfg.maxItems || 4);
-    if (!items.length) throw new Error('Модель не дала выводов');
-    return items;
-  }
-
   // ---------- рассылка ----------
   liveScreens(exclude) {
     let n = 0;
@@ -461,7 +388,7 @@ export class Room extends DurableObject {
       let v;
       if (att.role === 'host') {
         v = {
-          ...base, role: 'host', view: this.view, agg, aiReady: !!this.env.GEMINI_API_KEY,
+          ...base, role: 'host', view: this.view, agg,
           survey: {
             open: this.survey.open,
             rows: Object.entries(this.survey.rows).map(([pid, r]) => ({ pid, ...r })).sort((a, b) => a.ts - b.ts),

@@ -39,11 +39,10 @@
 | `edit` / `edits` | host | правка заметок слайда / получить все правки |
 | `surveyOpen`, `removeRow`, `removeFb`, `wipe` | host | управление ответами |
 | `csv`, `fbcsv` | host | выгрузка CSV |
-| `insights` | host | выводы ИИ |
 
 ## Хранение (ключи storage)
 
-`survey` (ответы, отзывы, `open`, `wipeAt`), `deck` (слайды, текущий номер, адрес), `base` (заметки из файла), `edits` (правки с пульта), `view`, `insights`, `tokens`. Снимок классов слайда (`snap`) — только в памяти.
+`survey` (ответы, отзывы, `open`, `wipeAt`), `deck` (слайды, текущий номер, адрес), `base` (заметки из файла), `edits` (правки с пульта), `view`, `tokens`. Снимок классов слайда (`snap`) — только в памяти.
 
 Удаление через сутки — alarm Durable Object на `wipeAt`.
 

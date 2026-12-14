@@ -21,10 +21,6 @@
 .trp-g{flex:1;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px;min-height:0;position:relative}
 .trp-g.two{grid-template-columns:1.15fr 1fr}
 .trp-g .trp-c{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
-.trp-w{display:flex;gap:10px;padding:14px 0}
-.trp-w i{width:14px;height:14px;border-radius:50%;background:#5B4DFF;animation:trpw 1.2s infinite ease-in-out}
-.trp-w i:nth-child(2){animation-delay:.15s}.trp-w i:nth-child(3){animation-delay:.3s}
-@keyframes trpw{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:none}}
 .trp-t{font-size:22px;font-weight:750;letter-spacing:-.01em;margin-bottom:2px}
 .trp-r{display:grid;grid-template-columns:1.5fr 1fr 30px;align-items:center;gap:12px;font-size:16px;font-weight:550}
 .trp-r .l{line-height:1.2}
@@ -35,9 +31,6 @@
 .trp-leg{display:flex;gap:16px;font-size:15px;color:#6E717C;font-weight:600}
 .trp-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .trp-sep{height:1px;background:#E4E5EB;margin:6px 0}
-.trp-v{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
-.trp-v li{font-size:19px;line-height:1.3;font-weight:600;padding-left:22px;position:relative}
-.trp-v li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:#5B4DFF}
 .trp-q{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .trp-q li{font-size:16px;line-height:1.3;color:#3A3C46;background:#F6F6FA;border-radius:12px;padding:8px 12px}
 `;
@@ -100,13 +93,10 @@
     const top = ref(cfg, a, mid.top), bottom = ref(cfg, a, f.total && mid.bottomWithFeedback ? mid.bottomWithFeedback : mid.bottom);
     const col2 = top || bottom ? `<div class="trp-c">${block(top)}${top && bottom ? '<div class="trp-sep"></div>' : ''}${block(bottom)}</div>` : '';
 
-    const ai = (a.ai && a.ai.items) || [], busy = !!(a.ai && a.ai.busy);
     const tq = R.texts && (cfg.feedback.questions || []).find((x) => x.id === R.texts.replace(/^fb:/, ''));
-    const texts = !ai.length && !busy && tq && f.texts && f.texts.length
+    const texts = tq && f.texts && f.texts.length
       ? `<div class="trp-t">${esc(tq.short || tq.label)}</div><ul class="trp-q">${f.texts.slice(-5).map((t) => `<li>${esc(t.length > 90 ? t.slice(0, 88) + '…' : t)}</li>`).join('')}</ul>` : '';
-    const col3 = busy ? '<div class="trp-c"><div class="trp-t">Выводы ИИ</div><div class="trp-w"><i></i><i></i><i></i></div></div>'
-      : ai.length ? `<div class="trp-c"><div class="trp-t">Выводы ИИ</div><ul class="trp-v">${ai.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`
-      : texts ? `<div class="trp-c">${texts}</div>` : '';
+    const col3 = texts ? `<div class="trp-c">${texts}</div>` : '';
     const cols = [col1, col2, col3].filter(Boolean);
     const title = R.title || ['Отчёт', ''];
 

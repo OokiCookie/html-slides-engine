@@ -14,7 +14,7 @@
 .nxt .nask{color:#f5a623}
 #pageBtn{font-size:16px}
 #pageBtn.on,#repBtn.on{background:#f5a623;color:#111}
-#repBtn,#aiBtn{font-size:16px}
+#repBtn{font-size:16px}
 #ed textarea{min-height:240px;line-height:1.5;resize:none;overflow:hidden}
 #eAsk{background:#3a2a05;border-color:#f5a623;color:#ffd27a;font-weight:600;margin-bottom:10px}
 #eAsk::placeholder{color:#a8843f}
@@ -36,7 +36,6 @@
       <button class="btn sec" id="prev">◀︎</button>
       <button class="btn sec hide" id="pageBtn">Страница</button>
       <button class="btn sec hide" id="repBtn">Отчёт</button>
-      <button class="btn sec hide" id="aiBtn">Выводы ИИ</button>
       <button class="btn" id="next">▶︎</button>
     </div>
     <div class="card">
@@ -105,7 +104,6 @@ const c = connect({
   onState(s) { S = s; draw(); },
   onMsg(m) {
     if (m.t === 'csv') download(m.text, m.name);
-    if (m.t === 'err' && aiWait) { aiWait = false; alert(m.msg); return; }
     if (m.t === 'err' && ed && ed.pending) { ed.pending = null; edSent = false; draw(); alert(m.msg); }
   },
 });
@@ -204,8 +202,6 @@ $('#pageBtn').onclick = () => {
   buzz();
 };
 $('#repBtn').onclick = () => { c.send({ t: 'view', mode: S.view.mode === 'report' ? 'deck' : 'report', chart: S.view.chart }); buzz(); };
-let aiWait = false;
-$('#aiBtn').onclick = () => { if (S.agg.ai && S.agg.ai.busy) return; aiWait = 1; c.send({ t: 'insights' }); buzz(); };
 $('#toggleRes').onclick = () => c.send({ t: 'view', mode: S.view.mode === 'results' ? 'deck' : 'results', chart: S.view.chart });
 let chartsDrawn = false;
 $('#charts').onclick = (e) => {
@@ -293,11 +289,6 @@ function draw() {
   $('#repBtn').textContent = S.view.mode === 'report' ? 'Закрыть отчёт' : 'Отчёт';
   $('#repBtn').classList.toggle('hide', !((cur && /\breport\b/.test(cur.remote || '')) || S.view.mode === 'report'));
   $('#repBtn').classList.toggle('on', S.view.mode === 'report');
-  const ai = S.agg.ai || {};
-  if (ai.busy && aiWait) aiWait = 2; else if (aiWait === 2) aiWait = false;
-  $('#aiBtn').classList.toggle('hide', S.view.mode !== 'report' || !S.aiReady);
-  $('#aiBtn').disabled = !!ai.busy;
-  $('#aiBtn').textContent = ai.busy ? 'Думает…' : 'Выводы ИИ';
 
   // копии слайда: адрес презентации приходит с экрана
   if (d.url) {
